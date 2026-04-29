@@ -1,0 +1,82 @@
+package com.example.lab3_amarr;
+
+import android.database.Cursor;
+import android.database.sqlite.SQLiteDatabase;
+import android.os.Bundle;
+import android.view.View;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
+
+import androidx.activity.EdgeToEdge;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
+
+public class CreateBiodataActivity extends AppCompatActivity {
+
+    // Declare variables for the database and form components [cite: 376, 377, 378]
+    protected Cursor cursor;
+    DataHelper dbHelper;
+    EditText textId, textName, textDob, textGender, textAddress;
+    Button btnSave, btnBack;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        EdgeToEdge.enable(this);
+        setContentView(R.layout.activity_create_biodata);
+
+        // Standard edge-to-edge layout padding [cite: 382, 386]
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.main), (v, insets) -> {
+            Insets systemBars = insets.getInsets(WindowInsetsCompat.Type.systemBars());
+            v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom);
+            return insets;
+        });
+
+        // 1. Initialize the database helper [cite: 388]
+        dbHelper = new DataHelper(this);
+
+        // 2. Link the Java variables to the XML component IDs [cite: 389, 390, 391, 392, 393]
+        textId = findViewById(R.id.editTextId);
+        textName = findViewById(R.id.editTextName);
+        textDob = findViewById(R.id.editTextDob);
+        textGender = findViewById(R.id.editTextGender);
+        textAddress = findViewById(R.id.editTextAddress);
+        btnSave = findViewById(R.id.buttonSave);
+        btnBack = findViewById(R.id.buttonBack);
+
+        // 3. Logic for the Save button [cite: 394]
+        btnSave.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                // Open database for writing [cite: 397]
+                SQLiteDatabase db = dbHelper.getWritableDatabase();
+
+                // Execute the SQL INSERT command [cite: 398, 399, 400, 401, 402, 403]
+                db.execSQL("INSERT INTO biodata(no, name, dob, gender, address) VALUES('" +
+                        textId.getText().toString() + "','" +
+                        textName.getText().toString() + "','" +
+                        textDob.getText().toString() + "','" +
+                        textGender.getText().toString() + "','" +
+                        textAddress.getText().toString() + "')");
+
+                // Show confirmation and refresh the main list [cite: 404, 405]
+                Toast.makeText(getApplicationContext(), "Data Successfully Added", Toast.LENGTH_SHORT).show();
+                MainActivity.ma.RefreshList();
+
+                // Close this screen [cite: 406]
+                finish();
+            }
+        });
+
+        // 4. Logic for the Back button [cite: 408]
+        btnBack.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                finish(); // Close without saving [cite: 411]
+            }
+        });
+    }
+}
